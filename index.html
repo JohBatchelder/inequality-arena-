@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inequality Arena</title>
+<meta name="claude:search" content="A video-game style math review where students battle enemies by graphing inequalities on a number line, writing inequalities from graphs, and solving one-step and two-step inequalities. Each correct step damages the enemy, with XP, streaks, ranks and boss rounds. Includes a guided step-by-step mode with a 'does the sign flip?' step, hints and read-aloud.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffece0; --bg2:#ffdcc7; --panel:#ffffff; --panel2:#fff4ec; --text:#24112a; --muted:#6a4f62;
+  --line:#f2c6ad; --acc:#d6420f; --on-acc:#ffffff; --cyan:#007f99; --pink:#b3127a; --volt:#8a6400;
+  --good:#11804a; --good-bg:#dcf7e8; --bad:#c62828; --bad-bg:#fde3e3; --var:#b3127a;
+  --hp1:#16a34a; --hp2:#84cc16; --shadow:0 6px 0 #f2c6ad;
+  --display:'Orbitron', 'Arial Black', Impact, sans-serif;
+  --body:'Lexend', 'Segoe UI', Verdana, sans-serif;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1f0d12; --bg2:#2c141b; --panel:#34161f; --panel2:#421c28; --text:#fff0ea; --muted:#d6b3b8;
+    --line:#5e2a38; --acc:#ff7a45; --on-acc:#1f0d12; --cyan:#3be8ff; --pink:#ff5ab4; --volt:#ffd23f;
+    --good:#4ade80; --good-bg:#103a27; --bad:#ff7a7a; --bad-bg:#45142a; --var:#ff5ab4;
+    --shadow:0 6px 0 #12060a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1f0d12; --bg2:#2c141b; --panel:#34161f; --panel2:#421c28; --text:#fff0ea; --muted:#d6b3b8;
+  --line:#5e2a38; --acc:#ff7a45; --on-acc:#1f0d12; --cyan:#3be8ff; --pink:#ff5ab4; --volt:#ffd23f;
+  --good:#4ade80; --good-bg:#103a27; --bad:#ff7a7a; --bad-bg:#45142a; --var:#ff5ab4;
+  --shadow:0 6px 0 #12060a; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;font-family:var(--body);color:var(--text);font-size:17px;line-height:1.45;overflow-x:clip;
+  background:var(--bg);
+  background-image:linear-gradient(var(--bg2) 1px,transparent 1px),linear-gradient(90deg,var(--bg2) 1px,transparent 1px);
+  background-size:36px 36px;}
+body.big{font-size:21px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+#app{max-width:780px;margin:0 auto;padding:16px 16px 40px}
+.screen{animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.logo{font-family:var(--display);font-weight:900;font-size:clamp(2rem,8.5vw,4rem);line-height:.95;margin:28px 0 6px;letter-spacing:.02em;
+  color:var(--text);text-shadow:4px 4px 0 var(--acc),8px 8px 0 var(--cyan)}
+.tag{color:var(--muted);margin:14px 0 22px;font-size:1.1em}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+label,.lbl{display:block;font-weight:600;margin:0 0 8px}
+input{width:100%;font:inherit;font-size:1.1em;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--text)}
+.avatars{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin:8px 0 20px}
+.av{font-size:2rem;padding:10px 0;border-radius:14px;border:2px solid var(--line);background:var(--panel2)}
+.av.on{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--acc)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:1.1em;background:var(--acc);color:var(--on-acc);box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 55%,#000);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 55%,#000)}
+.btn.alt{background:var(--panel2);color:var(--text);box-shadow:0 5px 0 var(--line);margin-top:12px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin:8px 0 0}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
+.ghost.sm{padding:6px 10px;font-size:.9em}
+
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.me{display:flex;align-items:center;gap:12px}
+.me .ava{font-size:2.4rem;width:60px;height:60px;display:grid;place-items:center;background:var(--panel);border:2px solid var(--acc);border-radius:16px}
+.me b{display:block;font-size:1.2em}
+.me small{color:var(--muted)}
+.xpbar{height:14px;background:var(--panel2);border:2px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--acc));border-radius:99px}
+.muted{color:var(--muted)}
+.h{font-family:var(--display);font-size:1.35em;margin:26px 0 12px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex:1 1 320px}
+.seg button{flex:1;border:0;background:var(--panel);padding:10px;font-weight:600}
+.seg button.on{background:var(--acc);color:var(--on-acc)}
+.tog{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font-weight:600}
+.zones{display:grid;gap:12px}
+.zone{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;text-align:left;width:100%;
+  background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);transition:transform .1s,border-color .1s}
+.zone:hover{border-color:var(--acc);transform:translateY(-2px)}
+.zi{font-size:2.4rem;text-align:center}
+.zt small{color:var(--cyan);font-weight:800;letter-spacing:.04em}
+.zt b{display:block;font-family:var(--display);font-size:1.15em}
+.zt em{font-style:normal;color:var(--muted)}
+.zs{text-align:right;font-size:1.3em;color:var(--volt);white-space:nowrap}
+.zs small{display:block;font-size:.65em;color:var(--muted)}
+
+.bhud{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.bhud small{color:var(--muted);display:block}
+.bhud b{font-family:var(--display);font-size:1.05em}
+.pills{display:flex;gap:6px}
+.pill{background:var(--panel);border:2px solid var(--line);border-radius:99px;padding:4px 10px;font-weight:800;white-space:nowrap}
+.pill.hot{border-color:var(--pink);color:var(--pink)}
+.arena{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:14px;border-radius:18px;
+  background:var(--panel);border:2px solid var(--line);position:relative;overflow:hidden}
+.fighter{text-align:center;flex:1;position:relative}
+.fighter .emo{font-size:3.2rem;line-height:1;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.fighter.boss .emo{font-size:4.2rem}
+.fighter small{display:block;font-weight:600;color:var(--muted);margin-top:4px}
+.vs{font-family:var(--display);font-weight:900;color:var(--pink);font-size:1.3em}
+.hp{height:12px;max-width:150px;margin:6px auto 0;background:var(--panel2);border:2px solid var(--line);border-radius:99px;overflow:hidden}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,var(--hp1),var(--hp2));transition:width .45s ease}
+.hit .emo{animation:hit .45s}
+.ouch .emo{animation:ouch .4s}
+.poof .emo{animation:poof .7s forwards}
+.dmg{position:absolute;left:50%;top:0;font-family:var(--display);font-weight:900;color:var(--pink);font-size:1.4em;pointer-events:none;animation:dmg .9s forwards}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes hit{20%{transform:translateX(10px) rotate(8deg);filter:brightness(2)}50%{transform:translateX(-8px)}100%{transform:none}}
+@keyframes ouch{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes poof{to{transform:scale(1.8) rotate(25deg);opacity:0}}
+@keyframes dmg{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-50px);opacity:0}}
+
+/* work board */
+.board{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 14px;max-height:430px;overflow:auto}
+.vwork{display:grid;grid-template-columns:auto auto auto;column-gap:0;font-size:1.45em;font-weight:700;color:var(--muted);width:max-content;margin:0 auto;font-variant-numeric:tabular-nums}
+.vc{padding:6px 0;white-space:nowrap}
+.vl{text-align:right;padding-right:.35em}.vm{text-align:center;padding:6px .35em}.vr{text-align:right;padding-left:.35em;position:relative}
+.vwork .frac{font-size:1em;margin:0}
+.chk{position:absolute;left:100%;margin-left:.3em;color:var(--good)}
+.vc.cur{color:var(--text);font-weight:800}
+.vc.op{color:var(--cyan);border-bottom:3px solid currentColor;padding-bottom:6px;margin-bottom:4px}
+.vc.op.cur{color:var(--pink)}
+.vm .qm{color:var(--volt);border:2px dashed var(--volt);border-radius:8px;padding:0 .25em}
+.vm .fl{color:var(--pink);border:3px solid var(--pink);border-radius:8px;padding:0 .2em}
+.vm .fam{font-size:.75em}
+.var{color:var(--var);font-weight:800;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 2px;font-size:.85em}
+.frac>span:first-child{border-bottom:.08em solid currentColor;padding:0 .15em .08em}
+.frac>span:last-child{padding-top:.08em}
+
+/* number line */
+.nl{display:block;width:100%;max-width:560px;margin:6px auto 0;overflow:visible}
+.nl .ax{stroke:var(--text);stroke-width:2.5}
+.nl .axh{fill:var(--text)}
+.nl .tk{stroke:var(--text);stroke-width:2}
+.nl .lab{fill:var(--muted);font:600 14px var(--body)}
+.nl .lab.at{fill:var(--text);font-weight:800}
+.nl .sol{stroke:var(--pink);stroke-width:7;stroke-linecap:round}
+.nl .solh{fill:var(--pink)}
+.nl .opn{fill:var(--panel);stroke:var(--pink);stroke-width:3.5}
+.nl .cls{fill:var(--pink);stroke:var(--pink);stroke-width:3.5}
+.nl .pend{fill:none;stroke:var(--cyan);stroke-width:3;stroke-dasharray:4 3}
+.ch .nl{margin:0}
+.ch .nl .opn{fill:var(--panel2)}
+.ch.right .nl .opn{fill:var(--good-bg)}
+
+.q{margin-top:14px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.stepn{font-weight:800;color:var(--cyan)}
+.qbtns{display:flex;gap:6px}
+.prompt{font-size:1.2em;font-weight:600;margin:10px 0}
+.hint{background:var(--panel2);border-left:5px solid var(--volt);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.choices.graphs{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.ch{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);
+  font-weight:600;font-size:1.08em;box-shadow:0 4px 0 var(--line);transition:transform .08s;min-height:56px}
+.ch>span{flex:1;min-width:0}
+.ch:hover:not(:disabled){border-color:var(--acc)}
+.ch:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.ch kbd{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--panel);border:2px solid var(--line);font-family:var(--body);font-size:.85em}
+.ch.math span{font-size:1.25em}
+.ch.right{background:var(--good-bg);border-color:var(--good);box-shadow:0 4px 0 var(--good)}
+.ch.wrong{background:var(--bad-bg);border-color:var(--bad);opacity:.6}
+.ch.wrong:not(.gr) span{text-decoration:line-through}
+.fb{min-height:1.6em;margin-top:12px;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 18px);transform:translateX(-50%);background:var(--pink);color:#fff;
+  font-family:var(--display);font-weight:900;padding:10px 18px;border-radius:12px;z-index:20;animation:toast 1.6s forwards;pointer-events:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-10px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+
+.res .card{text-align:center;margin-top:30px}
+.big-emo{font-size:4rem}
+.res h2{font-family:var(--display);font-size:1.7em;margin:6px 0}
+.stars{font-size:2.6rem;color:var(--volt);letter-spacing:.1em}
+.stars .off{color:var(--line)}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.statgrid div{background:var(--panel2);border-radius:14px;padding:12px 6px}
+.statgrid b{display:block;font-family:var(--display);font-size:1.4em}
+.statgrid small{color:var(--muted)}
+.rankup{background:var(--acc);color:var(--on-acc);border-radius:12px;padding:10px;font-weight:800;margin:10px 0}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media (max-width:480px){
+  .fighter .emo{font-size:2.6rem}.fighter.boss .emo{font-size:3.2rem}
+  .vwork{font-size:1.2em}
+  .zone{grid-template-columns:48px 1fr auto;gap:10px}.zi{font-size:2rem}
+  .choices.graphs{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), app=$('#app');
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M='−';
+const n=v=>v<0?M+Math.abs(v):String(v);
+const co=a=>a===1?'x':a===-1?M+'x':n(a)+'x';
+const plusTerm=v=>v<0?` ${M} ${-v}`:` + ${v}`;
+const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
+const OPS={sub:k=>`Subtract ${k} from both sides`,add:k=>`Add ${k} to both sides`,div:k=>`Divide both sides by ${k}`,mul:k=>`Multiply both sides by ${k}`};
+const undoConst=b=>b>0?OPS.sub(b):OPS.add(-b);
+const oppConst=b=>b>0?OPS.add(b):OPS.sub(-b);
+const opSym=b=>b>0?M:'+';
+const opRow=l=>({op:true,l,r:l});
+
+const SYMS=['<','>','≤','≥'];
+const FLIP={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const TOG={'<':'≤','≤':'<','>':'≥','≥':'>'};
+const isOpen=s=>s==='<'||s==='>';
+const isRight=s=>s==='>'||s==='≥';
+const ineq=(s,k)=>`x ${s} ${n(k)}`;
+const desc=(v,s)=>`${isOpen(s)?'open':'closed'} circle at ${n(v)}, shaded to the ${isRight(s)?'right':'left'}`;
+const YES='Yes, flip it', NO='No, keep it';
+const SPEEDHINT='Get x by itself. Flip the sign only if you multiply or divide by a negative number.';
+
+function render(s){
+  return esc(s).replace(/(−?\d*x|−?\d+)\/(−?\d+)/g,'<span class="frac"><span>$1</span><span>$2</span></span>')
+               .replace(/x/g,'<i class="var">x</i>');
+}
+function sayText(s){
+  return String(s).replace(/\//g,' divided by ').replace(/(\d)x/g,'$1 x')
+    .replace(/≤/g,' is less than or equal to ').replace(/≥/g,' is greater than or equal to ')
+    .replace(/</g,' is less than ').replace(/>/g,' is greater than ')
+    .replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/=/g,' equals ').replace(/÷/g,' divided by ')
+    .replace(/×/g,' times ').replace(/[()○●✔→←]/g,' ').replace(/\?/g,' what sign ');
+}
+
+/* ---------- number line ---------- */
+function nlSVG(v,s,stage,mini,lo){
+  lo=lo??v-5;const W=360,H=mini?50:62,P=22,y=mini?18:22,X=t=>P+(t-lo)*(W-2*P)/10;
+  let g=`<line class="ax" x1="8" y1="${y}" x2="${W-8}" y2="${y}"/>`+
+    `<polygon class="axh" points="2,${y} 12,${y-6} 12,${y+6}"/><polygon class="axh" points="${W-2},${y} ${W-12},${y-6} ${W-12},${y+6}"/>`;
+  for(let t=lo;t<=lo+10;t++)g+=`<line class="tk" x1="${X(t)}" y1="${y-7}" x2="${X(t)}" y2="${y+7}"/>`+
+    `<text class="lab${t===v&&stage>=1?' at':''}" x="${X(t)}" y="${y+(mini?24:28)}" text-anchor="middle">${n(t)}</text>`;
+  if(stage>=3){const r=isRight(s),e=r?W-4:4,d=r?1:-1;
+    g+=`<line class="sol" x1="${X(v)}" y1="${y}" x2="${e-d*12}" y2="${y}"/><polygon class="solh" points="${e},${y} ${e-d*16},${y-10} ${e-d*16},${y+10}"/>`}
+  if(stage>=1)g+=`<circle class="${stage===1?'pend':isOpen(s)?'opn':'cls'}" cx="${X(v)}" cy="${y}" r="8"/>`;
+  const label=stage>=3?`Number line: ${desc(v,s)}`:'Number line';
+  return `<svg class="nl" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}</svg>`;
+}
+
+/* ---------- step builders ---------- */
+function mk(prompt,right,wrongs,hint,after,why,math){
+  const seen=new Set([right]),ch=[{t:right,ok:true}];
+  for(const w of wrongs){if(!seen.has(w)&&ch.length<4){seen.add(w);ch.push({t:w,ok:false})}}
+  return {prompt,choices:shuffle(ch),hint,after,why,math:!!math};
+}
+function graphStep(v,s,prompt,after,hint){
+  const lo=v-5,alt=v+pick([-2,2]);
+  const opts=[[v,s,true],[v,FLIP[s]],[v,TOG[s]],[alt,s]];
+  return {prompt,graph:true,after,
+    hint:hint||`Check 3 things: the circle is at ${n(v)}, it is ${isOpen(s)?'open (< or > means not included)':'closed (≤ or ≥ means included)'}, and the arrow points ${isRight(s)?'right (greater)':'left (less)'}.`,
+    why:`${isOpen(s)?'Open':'Closed'} circle at ${n(v)}, pointing ${isRight(s)?'right':'left'}.`,
+    choices:shuffle(opts.map(([vv,ss,ok])=>({t:ineq(ss,vv),say:desc(vv,ss),html:nlSVG(vv,ss,3,true,lo),ok:!!ok})))};
+}
+function flipStep(flip,divRow,s,hint,why){
+  const fs=flip?FLIP[s]:s;
+  const st=mk('Does the inequality sign flip?',flip?YES:NO,[flip?NO:YES],
+    'The sign flips ONLY when you multiply or divide both sides by a negative number. '+hint,
+    divRow?(S=>{const r=S.rows[S.rows.length-1];r.s=fs;r.flip=flip}):null,why);
+  st.choices.sort((a,b)=>(b.t===YES)-(a.t===YES));
+  return st;
+}
+function solveStep(fs,k,alts,hint,why,flagFlip){
+  return mk('Solve it!',ineq(fs,k),[ineq(FLIP[fs],k),...alts.map(v=>ineq(fs,v)),ineq(fs,k+1),ineq(fs,k-1)],
+    hint,S=>S.rows.push({l:'x',s:fs,r:n(k),flip:flagFlip}),why,true);
+}
+const finishGraph=(k,fs)=>graphStep(k,fs,'Which graph shows the answer?',S=>{S.nl={v:k,s:fs,stage:3};S.rows[S.rows.length-1].done=true});
+const speedify=st=>({...st,prompt:'Solve it. Pick the answer.',hint:SPEEDHINT});
+
+/* ---------- World 1: graph an inequality ---------- */
+function genGraph(){
+  const v=R(-8,8),s=pick(SYMS),rev=Math.random()<.3;
+  const state={rows:[rev?{l:n(v),s:FLIP[s],r:'x'}:{l:'x',s,r:n(v)}],nl:{v,s,stage:0}};
+  const steps=[];
+  if(rev)steps.push(mk('Rewrite it with x first.',ineq(s,v),[ineq(FLIP[s],v),ineq(s,-v),ineq(FLIP[s],-v)],
+    `Read it backwards and turn the symbol around too. ${n(v)} ${FLIP[s]} x means the same thing as x ${s} ${n(v)}.`,
+    S=>S.rows.push({l:'x',s,r:n(v)}),`${n(v)} ${FLIP[s]} x is the same as x ${s} ${n(v)}. The symbol still points at the same side.`,true));
+  steps.push(mk('Where does the circle go?',n(v),[n(-v),n(v+1),n(v-1),n(v+2)],
+    `Look at the number in the inequality. The circle goes on ${n(v)}.`,S=>{S.nl.stage=1},`The circle goes on ${n(v)}.`,true));
+  steps.push(mk('Open circle or closed circle?',isOpen(s)?'Open circle ○':'Closed circle ●',[isOpen(s)?'Closed circle ●':'Open circle ○'],
+    isOpen(s)?`${s} has no line under it. ${n(v)} is NOT part of the answer, so the circle is open.`:`${s} has a line under it (or equal to). ${n(v)} IS part of the answer, so the circle is closed (filled in).`,
+    S=>{S.nl.stage=2},isOpen(s)?`${s} means not equal, so the circle stays open.`:`${s} includes "or equal to", so fill the circle in.`));
+  steps[steps.length-1].choices.sort((a,b)=>b.t.startsWith('Open')-a.t.startsWith('Open'));
+  steps.push(mk('Which way does the arrow point?',isRight(s)?'Right → (greater numbers)':'Left ← (smaller numbers)',[isRight(s)?'Left ← (smaller numbers)':'Right → (greater numbers)'],
+    `x ${s} ${n(v)} means x is ${isRight(s)?'greater':'less'} than ${n(v)}. ${isRight(s)?'Greater numbers are to the right.':'Smaller numbers are to the left.'}`,
+    S=>{S.nl.stage=3;S.rows[S.rows.length-1].done=true},`x is ${isRight(s)?'greater':'less'} than ${n(v)}, so the arrow points ${isRight(s)?'right':'left'}.`));
+  steps[steps.length-1].choices.sort((a,b)=>b.t.startsWith('Left')-a.t.startsWith('Left'));
+  const speed=[graphStep(v,s,'Pick the graph that matches.',S=>{S.nl.stage=3;S.rows[S.rows.length-1].done=true})];
+  return {state,steps,speed,answer:`x ${s} ${n(v)}`};
+}
+
+/* ---------- World 2: read a graph, write the inequality ---------- */
+function genRead(){
+  const v=R(-8,8),s=pick(SYMS);
+  const state={rows:[],nl:{v,s,stage:3}};
+  const fam=isOpen(s)?'< or >':'≤ or ≥';
+  const s1=mk('What number is the circle on?',n(v),[n(-v),n(v+1),n(v-1),n(v+2)],
+    'Find the circle on the number line and read the number under it.',S=>{S.rows=[{l:'x',s:'?',r:n(v)}]},`The circle is on ${n(v)}.`,true);
+  const s2={...mk('Is the circle open or closed? Which symbols go with it?','',[],
+    isOpen(s)?'The circle is empty (open). The number is NOT included, so use < or >.':'The circle is filled in (closed). The number IS included, so use ≤ or ≥.',
+    S=>{S.rows[0].s=fam;S.rows[0].fam=true},isOpen(s)?'Open circle: the number is not included, so < or >.':'Closed circle: the number is included, so ≤ or ≥.')};
+  s2.choices=[{t:'Open circle: use < or >',say:'Open circle, so use less than or greater than',ok:isOpen(s)},{t:'Closed circle: use ≤ or ≥',say:'Closed circle, so use less than or equal to, or greater than or equal to',ok:!isOpen(s)}];
+  const s3=mk('Which way does it point? Write the inequality.',ineq(s,v),[ineq(FLIP[s],v),ineq(TOG[s],v),ineq(FLIP[TOG[s]],v)],
+    `The arrow points ${isRight(s)?'right, toward greater numbers, so x is greater: > or ≥':'left, toward smaller numbers, so x is less: < or ≤'}. The circle is ${isOpen(s)?'open: < or >':'closed: ≤ or ≥'}.`,
+    S=>{S.rows=[{l:'x',s,r:n(v),done:true}]},`Points ${isRight(s)?'right':'left'} with a${isOpen(s)?'n open':' closed'} circle: x ${s} ${n(v)}.`,true);
+  return {state,steps:[s1,s2,s3],speed:[{...s3,prompt:'Write the inequality for this graph.'}],answer:ineq(s,v)};
+}
+
+/* ---------- World 3: one-step inequalities ---------- */
+function genOneIneq(){
+  const t=pick(['add','sub','mul','mulneg','mulneg','div','divneg','divneg']),s=pick(SYMS),Q='How do you get x by itself?';
+  const state={rows:[],nl:null};let k,first,flip=false,divRow=false,fhint,fwhy,shint,swhy,alts;
+  if(t==='add'||t==='sub'){
+    const a=R(2,9);k=R(-6,10);
+    if(t==='add'){const b=k+a;state.rows=[{l:`x + ${a}`,s,r:n(b)}];
+      first=mk(Q,OPS.sub(a),[OPS.add(a),OPS.div(a),OPS.mul(a)],`${a} is being added to x. Do the opposite on both sides: subtract ${a}.`,S=>S.rows.push(opRow(`− ${a}`)),`Subtracting ${a} cancels the + ${a}.`);
+      shint=`The ${a}s cancel on the left. Now find ${n(b)} − ${a}.`;swhy=`${n(b)} − ${a} = ${n(k)}.`;alts=[b+a,b];
+    }else{const b=k-a;state.rows=[{l:`x − ${a}`,s,r:n(b)}];
+      first=mk(Q,OPS.add(a),[OPS.sub(a),OPS.mul(a),OPS.div(a)],`${a} is being subtracted from x. Do the opposite on both sides: add ${a}.`,S=>S.rows.push(opRow(`+ ${a}`)),`Adding ${a} cancels the − ${a}.`);
+      shint=`The ${a}s cancel on the left. Now find ${n(b)} + ${a}.`;swhy=`${n(b)} + ${a} = ${n(k)}.`;alts=[b-a,b];}
+    fhint=`You ${t==='add'?'subtracted':'added'} ${a}.`;fwhy='No. Adding or subtracting never flips the sign.';
+  }else if(t==='mul'||t==='mulneg'){
+    const a=t==='mul'?R(2,9):-R(2,9);k=nz(-8,9);const b=a*k;flip=a<0;divRow=true;
+    state.rows=[{l:co(a),s,r:n(b)}];
+    first=mk(Q,OPS.div(n(a)),[OPS.div(n(-a)),OPS.mul(n(a)),a<0?OPS.add(-a):OPS.sub(a)],
+      `${co(a)} means ${n(a)} times x. Divide both sides by ${n(a)}${a<0?', the whole number in front of x, negative included':''}.`,
+      S=>S.rows.push({l:`${co(a)}/${n(a)}`,s:'?',r:`${n(b)}/${n(a)}`}),`Dividing by ${n(a)} undoes times ${n(a)}.`);
+    fhint=`You divided by ${n(a)}.`;
+    fwhy=flip?`Yes! You divided by ${n(a)}, a negative number, so ${s} flips to ${FLIP[s]}.`:`No. You divided by ${a}, a positive number, so ${s} stays ${s}.`;
+    shint=`Find ${n(b)} ÷ ${n(a)}. Use the sign from the line above.`;swhy=`${n(b)} ÷ ${n(a)} = ${n(k)}.`;alts=[-k,b-a];
+  }else{
+    const a=t==='div'?R(2,6):-R(2,6),q=nz(-6,8);k=a*q;flip=a<0;
+    state.rows=[{l:`x/${n(a)}`,s,r:n(q)}];
+    first=mk(Q,OPS.mul(n(a)),[OPS.mul(n(-a)),OPS.div(n(a)),a<0?OPS.add(-a):OPS.sub(a)],
+      `x is being divided by ${n(a)}. The opposite of dividing is multiplying: multiply both sides by ${n(a)}${a<0?', negative included':''}.`,
+      S=>S.rows.push(opRow(`× ${a<0?`(${n(a)})`:a}`)),`Multiplying by ${n(a)} undoes dividing by ${n(a)}.`);
+    fhint=`You multiplied by ${n(a)}.`;
+    fwhy=flip?`Yes! You multiplied by ${n(a)}, a negative number, so ${s} flips to ${FLIP[s]}.`:`No. You multiplied by ${a}, a positive number, so ${s} stays ${s}.`;
+    shint=`Find ${n(q)} × ${n(a)}.${flip?' Use the flipped sign.':''}`;swhy=`${n(q)} × ${n(a)} = ${n(k)}.`;alts=[-k,q];
+  }
+  const fs=flip?FLIP[s]:s;
+  const solve=solveStep(fs,k,alts,shint,swhy,flip&&!divRow),graph=finishGraph(k,fs);
+  return {state,steps:[first,flipStep(flip,divRow,s,fhint,fwhy),solve,graph],speed:[speedify(solve),graph],answer:ineq(fs,k)};
+}
+
+/* ---------- World 4: two-step inequalities ---------- */
+function genTwoIneq(){
+  const s=pick(SYMS),state={rows:[],nl:null};
+  const a=pick([-1,1])*R(2,6),b=pick([-1,1])*R(1,10),ab=Math.abs(b),flip=a<0,fs=flip?FLIP[s]:s;
+  const firstHint=`Work backwards. Undo the ${b>0?'+':'−'} ${ab} first (adding and subtracting come off before multiplying and dividing). Do the opposite: ${b>0?'subtract':'add'} ${ab}.`;
+  const undo1Why=`${b>0?'Subtracting':'Adding'} ${ab} cancels the ${b>0?'+':'−'} ${ab}. Adding or subtracting never flips the sign.`;
+  let steps,k;
+  if(Math.random()<.7){
+    k=nz(-6,7);const c=a*k+b,v=a*k;
+    state.rows=[{l:`${co(a)}${plusTerm(b)}`,s,r:n(c)}];
+    const simp=mk('Simplify both sides.',`${co(a)} ${s} ${n(v)}`,[`${co(a)} ${FLIP[s]} ${n(v)}`,`${co(a)} ${s} ${n(c+b)}`,`${co(a)} ${s} ${n(c)}`,`${co(a)} ${s} ${n(v+1)}`],
+      `The ${ab}s cancel on the left. On the right, find ${n(c)} ${opSym(b)} ${ab}. The sign stays the same for now.`,S=>S.rows.push({l:co(a),s,r:n(v)}),`${n(c)} ${opSym(b)} ${ab} = ${n(v)}.`,true);
+    const solve=solveStep(fs,k,[-k,v],`Find ${n(v)} ÷ ${n(a)}. Use the sign from the line above.`,`${n(v)} ÷ ${n(a)} = ${n(k)}.`,false);
+    steps=[
+      mk('What do you undo first?',undoConst(b),[oppConst(b),OPS.div(n(a)),OPS.mul(n(a))],firstHint,S=>S.rows.push(opRow(`${opSym(b)} ${ab}`)),undo1Why),
+      simp,
+      mk('What do you undo next?',OPS.div(n(a)),[OPS.div(n(-a)),OPS.mul(n(a)),a<0?OPS.add(-a):OPS.sub(a)],
+        `${co(a)} means ${n(a)} times x. Divide both sides by ${n(a)}${a<0?', negative included':''}.`,
+        S=>S.rows.push({l:`${co(a)}/${n(a)}`,s:'?',r:`${n(v)}/${n(a)}`}),`Dividing by ${n(a)} undoes times ${n(a)}.`),
+      flipStep(flip,true,s,`You divided by ${n(a)}.`,flip?`Yes! You divided by ${n(a)}, a negative number, so ${s} flips to ${fs}.`:`No. You divided by ${a}, a positive number, so ${s} stays ${s}.`),
+      solve];
+  }else{
+    const d=a<0?-R(2,5):R(2,5),q=nz(-5,6);k=d*q;const c=q+b,f=d<0,fs2=f?FLIP[s]:s;
+    state.rows=[{l:`x/${n(d)}${plusTerm(b)}`,s,r:n(c)}];
+    const solve=solveStep(fs2,k,[-k,q],`Find ${n(q)} × ${n(d)}.${f?' Use the flipped sign.':''}`,`${n(q)} × ${n(d)} = ${n(k)}.`,f);
+    steps=[
+      mk('What do you undo first?',undoConst(b),[oppConst(b),OPS.mul(n(d)),OPS.div(n(d))],firstHint,S=>S.rows.push(opRow(`${opSym(b)} ${ab}`)),undo1Why),
+      mk('Simplify both sides.',`x/${n(d)} ${s} ${n(q)}`,[`x/${n(d)} ${FLIP[s]} ${n(q)}`,`x/${n(d)} ${s} ${n(c+b)}`,`x/${n(d)} ${s} ${n(c)}`,`x/${n(d)} ${s} ${n(q+1)}`],
+        `The ${ab}s cancel on the left. On the right, find ${n(c)} ${opSym(b)} ${ab}. The sign stays the same for now.`,S=>S.rows.push({l:`x/${n(d)}`,s,r:n(q)}),`${n(c)} ${opSym(b)} ${ab} = ${n(q)}.`,true),
+      mk('What do you undo next?',OPS.mul(n(d)),[OPS.mul(n(-d)),OPS.div(n(d)),d<0?OPS.add(-d):OPS.sub(d)],
+        `x is being divided by ${n(d)}. The opposite of dividing is multiplying: multiply both sides by ${n(d)}${d<0?', negative included':''}.`,
+        S=>S.rows.push(opRow(`× ${d<0?`(${n(d)})`:d}`)),`Multiplying by ${n(d)} undoes dividing by ${n(d)}.`),
+      flipStep(f,false,s,`You multiplied by ${n(d)}.`,f?`Yes! You multiplied by ${n(d)}, a negative number, so ${s} flips to ${fs2}.`:`No. You multiplied by ${d}, a positive number, so ${s} stays ${s}.`),
+      solve];
+    const graph=finishGraph(k,fs2);steps.push(graph);
+    return {state,steps,speed:[speedify(solve),graph],answer:ineq(fs2,k)};
+  }
+  const graph=finishGraph(k,fs);steps.push(graph);
+  return {state,steps,speed:[speedify(steps[4]),graph],answer:ineq(fs,k)};
+}
+
+/* ---------- game data ---------- */
+const ZONES=[
+  {id:'graph',n:1,name:'Laser Grid',skill:'Graph an inequality on a number line',icon:'🌌',foe:'👾',foeName:'Pixel Bug',boss:'🤖',bossName:'Grid Guardian',gen:genGraph},
+  {id:'read',n:2,name:'Decoder Base',skill:'Read a graph, write the inequality',icon:'🔐',foe:'🦂',foeName:'Cipher Scorpion',boss:'🦑',bossName:'Code Kraken',gen:genRead},
+  {id:'one',n:3,name:'Flip Zone',skill:'One-step inequalities',icon:'🌀',foe:'🦇',foeName:'Flip Bat',boss:'👺',bossName:'Mirror Demon',gen:genOneIneq},
+  {id:'two',n:4,name:'Storm Tower',skill:'Two-step inequalities',icon:'⛈️',foe:'🦅',foeName:'Storm Hawk',boss:'🐉',bossName:'Thunder Dragon',gen:genTwoIneq}
+];
+const ROUNDS=5;
+const AV=['🥷','🤖','🦊','🐺','🧑‍🚀','🦖','🐸','😎','🧙','🦈','🐯','👻'];
+const RANKS=[[0,'Rookie','🥉'],[150,'Pro','🥈'],[400,'Elite','🥇'],[800,'Legend','💎'],[1500,'Mythic','👑']];
+const PRAISE=['Clean hit!','Let’s go!','Big brain move!','GG!','Locked in!','Nice!','You’re cooking!'];
+const OOPS=['Not that one. Try again.','Close, but no. Try another.','Missed. Read it one more time.'];
+
+const KEY='inequality-arena-v1';
+let P={name:'',avatar:'🥷',xp:0,best:{},mode:'guided',sound:true,big:false};
+try{const s=localStorage.getItem(KEY)||localStorage.getItem('equation-arena-v1');
+  if(s){const o=JSON.parse(s);if(localStorage.getItem(KEY))Object.assign(P,o);else{P.name=o.name||'';P.avatar=o.avatar||P.avatar;P.sound=o.sound!==false;P.big=!!o.big}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+document.body.classList.toggle('big',!!P.big);
+
+function rank(xp){
+  let i=0;RANKS.forEach((r,j)=>{if(xp>=r[0])i=j});
+  const cur=RANKS[i],nx=RANKS[i+1];
+  return {name:cur[1],icon:cur[2],idx:i,next:nx?nx[0]:null,nextName:nx?nx[1]:'',pct:nx?Math.round((xp-cur[0])/(nx[0]-cur[0])*100):100};
+}
+const starStr=k=>[1,2,3].map(i=>i<=k?'★':'<span class="off">★</span>').join('');
+
+/* ---------- sound + speech ---------- */
+let AC;
+function beep(f,d,type='square',v=.05,delay=0){
+  if(!P.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const sfx={good:()=>{beep(660,.1);beep(990,.15,'square',.05,.09)},bad:()=>beep(150,.25,'sawtooth',.04),
+  flip:()=>[880,660,990].forEach((f,i)=>beep(f,.1,'triangle',.06,i*.08)),
+  win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.18,'square',.05,i*.12)),boss:()=>{beep(220,.3,'triangle',.07);beep(330,.3,'triangle',.07,.15)}};
+const canSpeak='speechSynthesis' in window;
+function speak(t){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+
+/* ---------- screens ---------- */
+function home(){
+  app.innerHTML=`<section class="screen">
+    <h1 class="logo">INEQUALITY<br>ARENA</h1>
+    <p class="tag">Graph, read and solve inequalities. Every right step hits the enemy.</p>
+    <div class="card">
+      <label for="nm">Your gamer tag</label>
+      <input id="nm" maxlength="16" autocomplete="off" placeholder="Type a name" value="${esc(P.name)}">
+      <div class="lbl" style="margin-top:18px">Pick your avatar</div>
+      <div class="avatars">${AV.map(a=>`<button class="av ${a===P.avatar?'on':''}" data-a="${a}" aria-label="Avatar ${a}" aria-pressed="${a===P.avatar}">${a}</button>`).join('')}</div>
+      <button class="btn" id="go">Enter the arena</button>
+      <p class="err" id="err" aria-live="polite"></p>
+    </div></section>`;
+  app.querySelectorAll('.av').forEach(b=>b.onclick=()=>{P.avatar=b.dataset.a;app.querySelectorAll('.av').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
+  const go=()=>{const v=$('#nm').value.trim();if(!v){$('#err').textContent='Type a gamer tag to start.';$('#nm').focus();return}
+    P.name=v;save();map()};
+  $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+
+function map(){
+  run=null;
+  const r=rank(P.xp);
+  app.innerHTML=`<section class="screen">
+    <header class="hud">
+      <div class="me"><span class="ava">${P.avatar}</span><div><b>${esc(P.name)}</b><small>${r.icon} ${r.name} rank, ${P.xp} XP</small></div></div>
+      <button class="ghost" id="chg">Switch player</button>
+    </header>
+    <div class="xpbar" aria-hidden="true"><i style="width:${r.pct}%"></i></div>
+    <small class="muted">${r.next!==null?`${r.next-P.xp} XP until ${r.nextName}`:'Max rank. You’re a legend.'}</small>
+    <h2 class="h">Choose a world</h2>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Game mode">
+        <button data-m="guided" class="${P.mode==='guided'?'on':''}" aria-pressed="${P.mode==='guided'}">🧭 Guided: step by step</button>
+        <button data-m="speed" class="${P.mode==='speed'?'on':''}" aria-pressed="${P.mode==='speed'}">⚡ Speedrun: answer only</button>
+      </div>
+      <button class="tog" id="snd" aria-pressed="${P.sound}">${P.sound?'🔊 Sound on':'🔇 Sound off'}</button>
+      <button class="tog" id="bigt" aria-pressed="${P.big}">${P.big?'🔠 Big text on':'🔡 Big text off'}</button>
+    </div>
+    <div class="zones">${ZONES.map(z=>{const b=P.best[z.id];return `
+      <button class="zone" data-z="${z.id}">
+        <span class="zi" aria-hidden="true">${z.icon}</span>
+        <span class="zt"><small>World ${z.n}</small><b>${z.name}</b><em>${z.skill}</em></span>
+        <span class="zs">${starStr(b?b.stars:0)}<small>${b?`Best ${b.acc}%`:'Not played'}</small></span>
+      </button>`}).join('')}</div>
+  </section>`;
+  $('#chg').onclick=home;
+  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;save();map()});
+  $('#snd').onclick=()=>{P.sound=!P.sound;save();map()};
+  $('#bigt').onclick=()=>{P.big=!P.big;document.body.classList.toggle('big',P.big);save();map()};
+  app.querySelectorAll('.zone').forEach(b=>b.onclick=()=>start(ZONES.find(z=>z.id===b.dataset.z)));
+}
+
+/* ---------- battle ---------- */
+let run=null;
+function makeProblem(z){const p=z.gen();if(P.mode==='speed')p.steps=p.speed;return p}
+function start(z){run={z,round:0,xp:0,first:0,total:0,streak:0,bestStreak:0,startRank:rank(P.xp).idx};newRound()}
+function newRound(){
+  run.p=makeProblem(run.z);run.si=0;run.tries=0;run.lock=false;
+  battle();
+  if(run.round===ROUNDS-1){sfx.boss();toast('⚠ Boss round!')}
+}
+function battle(){
+  const z=run.z,boss=run.round===ROUNDS-1;
+  app.innerHTML=`<section class="screen">
+    <header class="bhud">
+      <button class="ghost" id="quit" aria-label="Back to world map">✕</button>
+      <div><small>World ${z.n}: ${z.name}</small><b>${boss?'Boss round':`Round ${run.round+1} of ${ROUNDS}`}</b></div>
+      <div class="pills"><span class="pill">⭐ <span id="xpv">${run.xp}</span></span><span class="pill" id="stk">🔥 ${run.streak}</span></div>
+    </header>
+    <div class="arena">
+      <div class="fighter" id="meF"><div class="emo">${P.avatar}</div><small>${esc(P.name)}</small></div>
+      <div class="vs" aria-hidden="true">VS</div>
+      <div class="fighter ${boss?'boss':''}" id="foeF"><div class="emo">${boss?z.boss:z.foe}</div><small>${boss?z.bossName:z.foeName}</small>
+        <div class="hp" role="progressbar" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="hp" style="width:100%"></i></div></div>
+    </div>
+    <div class="board" id="work" aria-label="Your work"></div>
+    <div class="q">
+      <div class="qtop"><span class="stepn" id="stepn"></span>
+        <span class="qbtns">${canSpeak?'<button class="ghost sm" id="say">🔈 Read to me</button>':''}<button class="ghost sm" id="hintb">💡 Hint</button></span></div>
+      <p class="prompt" id="prompt"></p>
+      <div class="hint" id="hint" hidden></div>
+      <div class="choices" id="choices"></div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+    </div>
+  </section>`;
+  $('#quit').onclick=map;
+  $('#hintb').onclick=showHint;
+  if(canSpeak)$('#say').onclick=readAloud;
+  drawStep();
+}
+function rowHTML(r,cur){
+  const c=cur?' cur':'';
+  if(r.op)return `<div class="vc vl op${c}">${render(r.l)}</div><div class="vc vm op${c}"></div><div class="vc vr op${c}">${render(r.r)}</div>`;
+  const mid=r.s==='?'?'<span class="qm">?</span>':r.fam?`<span class="fam">${esc(r.s)}</span>`:r.flip?`<span class="fl">${esc(r.s)}</span>`:esc(r.s);
+  return `<div class="vc vl${c}">${render(r.l)}</div><div class="vc vm${c}">${mid}</div><div class="vc vr${c}">${render(r.r)}${r.done?'<span class="chk">✔</span>':''}</div>`;
+}
+function drawWork(){
+  const w=$('#work'),S=run.p.state;
+  let last=0;S.rows.forEach((r,i)=>{if(!r.op)last=i});
+  w.innerHTML=(S.rows.length?'<div class="vwork">'+S.rows.map((r,i)=>rowHTML(r,i>=last)).join('')+'</div>':'')+
+    (S.nl?nlSVG(S.nl.v,S.nl.s,S.nl.stage,false):'');
+  w.scrollTop=w.scrollHeight;
+}
+function drawStep(){
+  drawWork();
+  const st=run.p.steps[run.si];
+  $('#stepn').textContent=`Step ${run.si+1} of ${run.p.steps.length}`;
+  $('#prompt').textContent=st.prompt;
+  $('#hint').hidden=true;$('#fb').textContent='';$('#fb').className='fb';
+  const box=$('#choices');box.className='choices'+(st.graph?' graphs':'');
+  box.innerHTML=st.choices.map((c,i)=>`<button class="ch ${st.math?'math':''} ${st.graph?'gr':''}" data-i="${i}" aria-label="${esc('Choice '+(i+1)+': '+(c.say||sayText(c.t)))}"><kbd>${i+1}</kbd><span>${c.html||(st.math?render(c.t):esc(c.t))}</span></button>`).join('');
+  app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.i,b));
+}
+function showHint(){if(!run)return;const st=run.p.steps[run.si];if(!st)return;const h=$('#hint');h.textContent='💡 '+st.hint;h.hidden=false}
+function readAloud(){
+  const st=run.p.steps[run.si],S=run.p.state;if(!st)return;
+  const rel=[...S.rows].reverse().find(r=>!r.op),last=S.rows[S.rows.length-1];
+  let t='';
+  if(rel)t+=sayText(`${rel.l} ${rel.s} ${rel.r}`)+'. ';
+  if(last&&last.op)t+=`Then ${sayText(last.l)} on both sides. `;
+  if(S.nl&&S.nl.stage>=3)t+=`The number line shows an ${desc(S.nl.v,S.nl.s)}. `;
+  speak(t+st.prompt+' '+st.choices.map((c,i)=>`Choice ${i+1}: ${c.say||sayText(c.t)}.`).join(' '));
+}
+function gain(v){run.xp+=v;P.xp+=v;save();const e=$('#xpv');if(e)e.textContent=run.xp}
+function choose(i,btn){
+  if(!run||run.lock||btn.disabled)return;
+  const st=run.p.steps[run.si],c=st.choices[i],fb=$('#fb');
+  if(c.ok){
+    run.lock=true;btn.classList.add('right');
+    if(st.prompt.startsWith('Does the inequality')&&c.t===YES){sfx.flip();toast('↻ Sign flip!')}else sfx.good();
+    run.total++;
+    if(run.tries===0){run.first++;run.streak++;run.bestStreak=Math.max(run.bestStreak,run.streak);gain(10);
+      if(run.streak%5===0){gain(20);toast(`🔥 ${run.streak} streak! +20 XP`)}}
+    else gain(5);
+    $('#stk').textContent='🔥 '+run.streak;$('#stk').classList.toggle('hot',run.streak>=3);
+    fb.className='fb good';fb.textContent=`${pick(PRAISE)} ${st.why}`;
+    const dmg=Math.round(100/run.p.steps.length),hp=Math.max(0,Math.round(100*(1-(run.si+1)/run.p.steps.length)));
+    const foe=$('#foeF');foe.classList.remove('hit');void foe.offsetWidth;foe.classList.add('hit');
+    $('#hp').style.width=hp+'%';foe.querySelector('.hp').setAttribute('aria-valuenow',hp);
+    const d=document.createElement('span');d.className='dmg';d.textContent='−'+dmg;foe.appendChild(d);setTimeout(()=>d.remove(),900);
+    setTimeout(()=>{
+      if(!run)return;
+      if(st.after)st.after(run.p.state);
+      run.si++;run.tries=0;run.lock=false;
+      if(run.si>=run.p.steps.length)defeat();else drawStep();
+    },1100);
+  }else{
+    run.tries++;run.streak=0;btn.disabled=true;btn.classList.add('wrong');sfx.bad();
+    $('#stk').textContent='🔥 0';$('#stk').classList.remove('hot');
+    fb.className='fb bad';fb.textContent=pick(OOPS)+(run.tries>=2?' Check the hint.':'');
+    if(run.tries>=2||st.choices.length===2)showHint();
+    const me=$('#meF');me.classList.remove('ouch');void me.offsetWidth;me.classList.add('ouch');
+  }
+}
+function defeat(){
+  drawWork();
+  $('#foeF').classList.add('poof');
+  $('#choices').innerHTML='';$('#prompt').textContent='';$('#stepn').textContent='';
+  $('#fb').className='fb good';$('#fb').textContent=`Enemy down! ${run.p.answer}`;
+  setTimeout(()=>{if(!run)return;run.round++;if(run.round>=ROUNDS)finish();else newRound()},1700);
+}
+function finish(){
+  const acc=run.total?Math.round(run.first/run.total*100):0;
+  const stars=acc>=90?3:acc>=70?2:1;
+  gain(stars*15);
+  const prev=P.best[run.z.id];
+  if(!prev||stars>prev.stars||(stars===prev.stars&&acc>prev.acc))P.best[run.z.id]={stars,acc};
+  save();
+  const r=rank(P.xp),ranked=r.idx>run.startRank;
+  const msg=stars===3?'Flawless. Try the next world or switch to Speedrun mode.':stars===2?'Solid run. Run it back for 3 stars.':'Every pro started somewhere. Use hints and Guided mode, then run it back.';
+  app.innerHTML=`<section class="screen res"><div class="card">
+    <div class="big-emo">${stars===3?'🏆':stars===2?'🎮':'💪'}</div>
+    <h2>${run.z.name} cleared!</h2>
+    <div class="stars" aria-label="${stars} of 3 stars">${starStr(stars)}</div>
+    ${ranked?`<div class="rankup">Rank up! You’re now ${r.icon} ${r.name}</div>`:''}
+    <div class="statgrid">
+      <div><b>${acc}%</b><small>Right on first try</small></div>
+      <div><b>+${run.xp}</b><small>XP earned</small></div>
+      <div><b>${run.bestStreak}</b><small>Best streak</small></div>
+    </div>
+    <p>${msg}</p>
+    <button class="btn" id="again">Play this world again</button>
+    <button class="btn alt" id="tomap">Back to world map</button>
+  </div></section>`;
+  sfx.win();confetti();
+  const z=run.z;$('#again').onclick=()=>start(z);$('#tomap').onclick=map;
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ff5ab4','#3be8ff','#ffd23f','#ff7a45','#4ade80'];
+  for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';
+    c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.5+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}
+}
+document.addEventListener('keydown',e=>{
+  if(!run||!$('#choices')||e.target.tagName==='INPUT')return;
+  const k=+e.key;if(k>=1&&k<=4){const b=app.querySelectorAll('.ch')[k-1];if(b)choose(k-1,b)}
+  if(e.key==='h'||e.key==='H')showHint();
+});
+
+window.__T={genGraph,genRead,genOneIneq,genTwoIneq};
+P.name?map():home();
+}
+</script>
+</body>
+</html>
